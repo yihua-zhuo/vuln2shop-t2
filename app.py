@@ -52,6 +52,14 @@ def create_app(config=None):
         if db is not None:
             db.close()
 
+    @app.after_request
+    def set_content_security_policy(response):
+        response.headers['Content-Security-Policy'] = (
+            "default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; "
+            "base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+        )
+        return response
+
     @app.before_request
     def load_user():
         g.app_db = app.config['DATABASE']
